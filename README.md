@@ -6,7 +6,7 @@ MiddleMan CRM — a mobile-first real-estate CRM (English + Arabic, gold/black d
 
 | Folder | What it is |
 |---|---|
-| `app/index.html` | The whole app (v215). The live copy is stored in Supabase (`public.app_code`, id 1) and loaded on every open. |
+| `app/index.html` | The whole app (v216). The live copy is stored in Supabase (`public.app_code`, id 1) and loaded on every open. |
 | `cloudflare/` | The small loader page served from Cloudflare Workers. It fetches `app/index.html` from Supabase. |
 | `native/` | Capacitor project for the iPhone / Android store app (built on Codemagic). Run `npm ci` before use. |
 | `tests/` | Playwright checks used before every release (all phone, tablet and laptop sizes, English + Arabic). |
