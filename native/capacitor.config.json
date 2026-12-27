@@ -1,0 +1,17 @@
+{
+  "appId": "com.middlemanre.crm",
+  "appName": "MiddleMan",
+  "webDir": "www",
+  "server": {
+    "url": "https://noisy-forest-99ec.mohannad-gohar.workers.dev",
+    "errorPath": "index.html",
+    "allowNavigation": ["*.supabase.co", "noisy-forest-99ec.mohannad-gohar.workers.dev"]
+  },
+  "backgroundColor": "#1A1712",
+  "ios": { "contentInset": "never", "backgroundColor": "#1A1712" },
+  "android": { "backgroundColor": "#1A1712" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#1A1712", "showSpinner": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

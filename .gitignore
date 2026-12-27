@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+tests/seed.json
+tests/out/
+*.png.tmp
+*.xlsx
+*.csv
+build/

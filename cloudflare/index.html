@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1F3864">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MiddleMan">
+<script src="supabase.js"></script><script src="config.js"></script>
+<title>MiddleMan CRM</title>
+<style>
+:root{--navy:#1F3864;--navy2:#2E4A7D;--bg:#F4F6FA;--card:#fff;--line:#E3E7EF;--txt:#1E2430;--mut:#6B7385;--red:#C0392B;--amb:#B7791F;--grn:#2F855A;--blu:#2B6CB0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+.app{display:flex;min-height:100vh}
+nav{width:210px;background:var(--navy);color:#fff;padding:18px 0;flex-shrink:0;position:sticky;top:0;height:100vh}
+nav h1{font-size:18px;margin:0 20px 4px}nav .sub{font-size:11px;opacity:.7;margin:0 20px 18px}
+nav a{display:flex;justify-content:space-between;padding:10px 20px;color:#dfe6f3;text-decoration:none;cursor:pointer}
+nav a.on,nav a:hover{background:var(--navy2);color:#fff}
+nav .cnt{background:#ffffff22;border-radius:10px;padding:1px 8px;font-size:12px}
+nav .cnt.red{background:var(--red);color:#fff}
+nav .bottom{position:absolute;bottom:14px;left:0;right:0;padding:0 14px}
+nav .bottom button{width:100%;margin-top:6px;background:#ffffff14;color:#fff;border:1px solid #ffffff30}
+main{flex:1;padding:22px 26px;min-width:0}
+h2{margin:0 0 16px;font-size:22px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpi{flex:1;min-width:150px}.kpi .n{font-size:28px;font-weight:bold;margin-top:4px}.kpi .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.kpi.red .n{color:var(--red)}.kpi.amb .n{color:var(--amb)}.kpi.grn .n{color:var(--grn)}
+button,.btn{font-family:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;color:var(--txt)}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}button:hover{filter:brightness(.96)}
+input,select,textarea{font-family:inherit;font-size:13px;border:1px solid #cfd5e1;border-radius:6px;padding:7px 9px;background:#fff;color:var(--txt)}
+textarea{width:100%;resize:vertical}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{flex:1;min-width:220px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:#EEF1F7;text-align:left;font-size:12px;color:#44506a;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;cursor:pointer;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #EEF0F4;vertical-align:top}
+tr.click:hover td{background:#F6F8FD;cursor:pointer}
+.tablewrap{max-height:calc(100vh - 210px);overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;white-space:nowrap}
+.s-Serious{background:#FDE2E1;color:#9B2C2C}.s-Pipeline{background:#E1ECFB;color:#2B5797}.s-Qualify{background:#E6F4EA;color:#276749}
+.s-PP{background:#EDE4FB;color:#553C9A}.s-Long{background:#FFF1D6;color:#975A16}.s-No{background:#EEF0F4;color:#555}.s-Not{background:#F3F3F3;color:#999}.s-none{background:#F7F7F7;color:#aaa}
+.tag{display:inline-block;background:#FFF4D6;color:#8a6100;border-radius:4px;padding:1px 6px;font-size:11px;margin:1px 2px 1px 0}
+.tag.dup{background:#eee;color:#777}
+.mut{color:var(--mut)}.small{font-size:12px}.red{color:var(--red)}.grn{color:var(--grn)}
+.over{color:var(--red);font-weight:bold}.today{color:var(--amb);font-weight:bold}
+.grid2{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px}
+.field{display:flex;padding:5px 0;border-bottom:1px dashed #EEF0F4}.field .k{width:120px;color:var(--mut);font-size:12px;flex-shrink:0}.field .v{word-break:break-word}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tli{position:relative;padding:0 0 14px}.tli:before{content:"";position:absolute;left:-23px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--navy)}
+.tli.old:before{background:#bbb}.tli.from:before{background:var(--grn)}
+.tli .h{font-size:12px;color:var(--mut);margin-bottom:2px}
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{min-width:230px;max-width:230px;background:#EBEEF4;border-radius:10px;padding:10px;max-height:calc(100vh - 170px);overflow:auto}
+.col h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between}
+.mini{background:#fff;border-radius:8px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line);cursor:pointer;font-size:13px}
+.mini:hover{border-color:var(--navy2)}
+.modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:9}
+.modal .box{background:#fff;border-radius:12px;padding:20px;width:min(560px,94vw);max-height:90vh;overflow:auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}.form .full{grid-column:1/-1}
+.bar{height:8px;background:#E8ECF3;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--navy2)}
+.link{color:var(--blu);cursor:pointer;text-decoration:none}.link:hover{text-decoration:underline}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;z-index:10}
+.wa{color:#25803a;font-weight:bold;text-decoration:none;margin-left:6px;font-size:12px}
+@media(max-width:860px){nav{width:64px}nav h1,nav .sub,nav .lbl,nav .bottom{display:none}.grid2{grid-template-columns:1fr}main{padding:14px}}
+.sync{margin:0 14px 10px;font-size:12px;padding:6px 8px;border-radius:6px;background:#ffffff14}.sync.ok:before{content:"● ";color:#6ee7a0}.sync.bad:before{content:"● ";color:#ffb4a8}
+#gate{position:fixed;inset:0;background:var(--navy);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.gbox{background:#fff;border-radius:14px;padding:26px;width:min(380px,100%);display:flex;flex-direction:column;gap:10px}.gbox h1{margin:0;color:var(--navy);font-size:22px}
+.gbox input{font-size:16px;padding:11px}.gbox button{padding:11px;font-size:15px}
+nav{padding-top:max(18px,env(safe-area-inset-top))}
+
+/* ---- v2: easier on phone ---- */
+.tabs,.fab,.mtop,.mobonly,.fbtn{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{border:1px solid #cfd5e1;background:#fff;border-radius:18px;padding:7px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.qlab{font-size:12px;color:var(--mut);font-weight:bold;text-transform:uppercase;letter-spacing:.3px;margin-top:6px}
+.cc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.cc1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:2px}.cc1 b{font-size:15px}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ab{flex:1;min-width:0;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:9px 4px;font-size:13px;color:var(--txt);background:#F7F9FC;cursor:pointer;font-family:inherit;white-space:nowrap}
+.ab.call{background:#E6F4EA;border-color:#bfe3c9;color:#1f6b3a}.ab.wa{background:#E3F7EA;border-color:#b6e8c6;color:#128C3E}.ab.log{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bigact{display:flex;gap:8px;margin-bottom:14px}.bigact .ab{padding:12px 4px;font-size:14px}
+.kpi.go{cursor:pointer}
+.filters{display:contents}
+.datefast{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+@media(max-width:860px){
+ nav{display:none}
+ .app{display:block}
+ main{padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+ .mtop{display:flex;position:sticky;top:0;z-index:7;background:var(--navy);color:#fff;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+ .mtop b{font-size:17px}.mtop .sync{margin:0;background:#ffffff1c}
+ .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+ .tabs a{flex:1;text-align:center;padding:7px 0 6px;font-size:11px;color:var(--mut);position:relative;cursor:pointer}
+ .tabs a .i{display:block;font-size:22px;line-height:28px}
+ .tabs a.on{color:var(--navy);font-weight:bold}
+ .tabs .b{position:absolute;top:2px;left:54%;background:var(--red);color:#fff;border-radius:9px;font-size:10px;padding:1px 6px}
+ .tabs .b:empty{display:none}
+ .fab{display:flex;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;font-size:30px;align-items:center;justify-content:center;box-shadow:0 4px 14px #0005;z-index:8;border:0;padding:0}
+ .mobonly{display:block}.deskonly{display:none!important}
+ .fbtn{display:inline-block}
+ .filters{display:none}.filters.open{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+ .filters select{flex:1;min-width:45%}
+ input,select,textarea{font-size:16px}
+ button{min-height:40px}
+ h2{font-size:20px;margin-bottom:12px}
+ .row{gap:10px}.kpi{min-width:calc(50% - 5px);padding:12px}.kpi .n{font-size:24px}
+ .row>.card:not(.kpi){min-width:100%!important}
+ .toolbar input[type=search]{min-width:0;width:100%}
+ .grid2{display:flex;flex-direction:column;gap:12px}.grid2>div{display:contents}
+ .grid2 .card{margin:0!important}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}
+ .field .k{width:100px}
+ .modal{align-items:flex-end}
+ .modal .box{width:100%;border-radius:18px 18px 0 0;max-height:92vh;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .form{grid-template-columns:1fr}
+ .col{min-width:82vw;max-width:82vw;scroll-snap-align:start;max-height:none}.board{scroll-snap-type:x mandatory}
+ .toast{left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom));text-align:center}
+}
+
+/* ---- v3: Call mode ---- */
+.cm-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cm-top .t{flex:1;min-width:0}
+.cm-prog{height:6px;background:#E8ECF3;border-radius:3px;overflow:hidden;margin:6px 0 12px}.cm-prog i{display:block;height:100%;background:var(--grn)}
+.cm-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.cm-name{font-size:20px;font-weight:bold;margin:0 0 4px}
+.cm-ph{font-size:17px;letter-spacing:.3px;margin:6px 0}
+.cm-big{display:flex;gap:8px;margin:12px 0}.cm-big .ab{padding:15px 4px;font-size:16px}
+.cm-out{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cm-out .ab{padding:13px 4px;font-size:14px}
+.ab.na{background:#FFF4D6;border-color:#f1dca3;color:#8a6100}.ab.skip{background:#F3F4F7;color:#555}
+.cm-hist{font-size:13px;border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}.cm-hist div{margin-bottom:5px}
+.lst{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;margin-bottom:8px;font-size:14px;border-radius:10px}
+.lst .n{background:var(--navy);color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;flex-shrink:0}
+.lst.red .n{background:var(--red)}
+</style>
+</head>
+<body>
+<div class="mtop"><b>MiddleMan</b><span id="sync2" class="sync">…</span></div>
+<div class="app">
+<nav>
+  <h1>MiddleMan CRM</h1><div class="sub">Mohannad Gohar · private</div>
+  <div id="sync" class="sync">…</div>
+  <div id="bk" style="display:none;margin:0 14px 10px;background:#C0392B;border-radius:6px;padding:8px 10px;font-size:12px;cursor:pointer" onclick="backup()"></div>
+  <a data-v="dash"><span class="lbl">📊 Dashboard</span></a>
+  <a data-v="calls"><span class="lbl">📞 Call mode</span></a>
+  <a data-v="follow"><span class="lbl">⏰ Follow-ups</span><span class="cnt" id="nfol"></span></a>
+  <a data-v="clients"><span class="lbl">👥 Clients</span><span class="cnt" id="ncli"></span></a>
+  <a data-v="pipe"><span class="lbl">🧭 Pipeline</span></a>
+  <a data-v="acts"><span class="lbl">📝 Activities</span></a>
+  <a data-v="mail"><span class="lbl">✉️ Email campaign</span></a>
+  <div class="bottom">
+    <button onclick="addClient()">+ New client</button>
+    <button onclick="exportCSV('clients')">⬇ Export clients (Excel)</button>
+    <button onclick="exportCSV('acts')">⬇ Export activities (Excel)</button>
+    <button onclick="backup()">💾 Backup file</button>
+    <button onclick="document.getElementById('imp').click()">📂 Restore backup</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="restore(this)">
+    <button onclick="signOut()">⎋ Sign out</button>
+  </div>
+</nav>
+<main id="main"></main>
+</div>
+<div class="tabs">
+  <a data-t="dash"><span class="i">🏠</span>Home</a>
+  <a data-t="follow"><span class="i">⏰</span>Follow-ups<span class="b" id="tfol"></span></a>
+  <a data-t="clients"><span class="i">👥</span>Clients</a>
+  <a data-t="calls"><span class="i">📞</span>Calls</a>
+  <a data-t="more"><span class="i">☰</span>More</a>
+</div>
+<button class="fab" onclick="addClient()" aria-label="New client">+</button>
+<script>
+const KEY = 'middleman_crm_v1';
+const STATUSES = ['Serious','PP','Qualify','Pipeline','Long Term','No Answer','Not Interested','None'];
+const ACTIONS = ['Call','WhatsApp','Meeting','Zoom','Email','Site Visit','Note'];
+let DB, view = 'dash', state = {q:'', st:'', src:'', lab:'', tag:'', hideDup:true, sort:'name', dir:1, page:0, cur:null, aq:''};
+
+/* ===== storage + sync (Supabase) ===== */
+const CFG = window.MM_CONFIG||{};
+let sb=null, SY={c:{},a:{}}, Q={c:{},a:{},ad:{}}, lastPull='', syncing=false;
+const h = s => { let x=5381; for(let i=0;i<s.length;i++) x=((x<<5)+x+s.charCodeAt(i))|0; return x.toString(36); };
+function load(){
+  DB={clients:[],acts:[]};
+  try{ const s=localStorage.getItem(KEY); if(s){ const o=JSON.parse(s); DB=o.DB||DB; SY=o.SY||SY; Q=o.Q||Q; lastPull=o.lastPull||''; } }catch(e){}
+}
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify({DB,SY,Q,lastPull})); }catch(e){ toast('This device is out of space — use Backup file'); } }
+function diff(){
+  for(const c of DB.clients){ if(SY.c[c.id]!==h(JSON.stringify(c))) Q.c[c.id]=1; }
+  const ids=new Set(); for(const a of DB.acts){ ids.add(a.id); if(SY.a[a.id]!==h(JSON.stringify(a))) Q.a[a.id]=1; }
+  for(const id in SY.a) if(!ids.has(id)) Q.ad[id]=1;
+}
+function save(){ diff(); persist(); status(); setTimeout(sync,300); }
+function pending(){ return Object.keys(Q.c).length+Object.keys(Q.a).length+Object.keys(Q.ad).length; }
+function status(msg){ for(const id of ['sync','sync2']) status1(document.getElementById(id),msg); }
+function status1(e,msg){ if(!e) return; const n=pending();
+  if(msg){ e.textContent=msg; e.className='sync bad'; return; }
+  if(!navigator.onLine){ e.textContent=n?`Offline — ${n} change(s) will sync`:'Offline — working on this device'; e.className='sync bad'; }
+  else { e.textContent=n?`Syncing ${n} change(s)…`:'All changes synced'; e.className='sync '+(n?'bad':'ok'); } }
+async function push(){
+  const cMap=new Map(DB.clients.map(c=>[c.id,c])), aMap=new Map(DB.acts.map(a=>[a.id,a]));
+  const cs=Object.keys(Q.c).filter(id=>cMap.has(id)).map(id=>({id,data:cMap.get(id),deleted:false}));
+  const as=Object.keys(Q.a).filter(id=>aMap.has(id)).map(id=>({id,data:aMap.get(id),deleted:false}));
+  const ds=Object.keys(Q.ad).map(id=>({id,data:{id},deleted:true}));
+  for(const [tbl,rows,key] of [['clients',cs,'c'],['acts',as,'a'],['acts',ds,'ad']]){
+    for(let i=0;i<rows.length;i+=500){ const part=rows.slice(i,i+500);
+      const {error}=await sb.from(tbl).upsert(part,{onConflict:'id'}); if(error) throw error;
+      for(const r of part){ delete Q[key][r.id];
+        if(key==='c') SY.c[r.id]=h(JSON.stringify(r.data)); else if(key==='a') SY.a[r.id]=h(JSON.stringify(r.data)); else delete SY.a[r.id]; }
+      persist(); status(); }
+  }
+  for(const id of Object.keys(Q.c)) if(!cMap.has(id)) delete Q.c[id];
+  for(const id of Object.keys(Q.a)) if(!aMap.has(id)) delete Q.a[id];
+}
+async function pull(){
+  let changed=false, newMax=lastPull;
+  for(const tbl of ['clients','acts']){
+    let from=0;
+    while(true){
+      let q=sb.from(tbl).select('id,data,deleted,updated_at').order('updated_at',{ascending:true}).range(from,from+999);
+      if(lastPull) q=q.gt('updated_at',lastPull);
+      const {data,error}=await q; if(error) throw error;
+      for(const r of data){ if(r.updated_at>newMax) newMax=r.updated_at;
+        if(tbl==='clients'){ if(Q.c[r.id]) continue; const i=DB.clients.findIndex(c=>c.id===r.id);
+          if(i>=0) DB.clients[i]=r.data; else DB.clients.push(r.data); SY.c[r.id]=h(JSON.stringify(r.data)); changed=true; }
+        else { if(Q.a[r.id]||Q.ad[r.id]) continue; const i=DB.acts.findIndex(a=>a.id===r.id);
+          if(r.deleted){ if(i>=0) DB.acts.splice(i,1); delete SY.a[r.id]; }
+          else { if(i>=0) DB.acts[i]=r.data; else DB.acts.push(r.data); SY.a[r.id]=h(JSON.stringify(r.data)); }
+          changed=true; } }
+      if(data.length<1000) break; from+=1000;
+    }
+  }
+  lastPull=newMax; persist(); return changed;
+}
+async function sync(){
+  if(!sb||syncing||!navigator.onLine) { status(); return; }
+  syncing=true;
+  try{ await push(); const ch=await pull(); if(ch) render(); status(); }
+  catch(e){ status(`Not synced yet — ${pending()} change(s) waiting`); }
+  syncing=false;
+}
+addEventListener('online',sync); addEventListener('offline',()=>status()); setInterval(sync,60000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sync(); });
+
+/* ===== login + first import ===== */
+function gate(html){ let g=document.getElementById('gate'); if(!g){ g=document.createElement('div'); g.id='gate'; document.body.appendChild(g); } g.innerHTML='<div class="gbox"><h1>MiddleMan CRM</h1>'+html+'</div>'; g.style.display='flex'; }
+function ungate(){ const g=document.getElementById('gate'); if(g) g.style.display='none'; }
+function loginScreen(err){
+  gate(`<p class="mut">Sign in to your CRM</p><input id="lem" type="email" placeholder="Email" autocomplete="username"><input id="lpw" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="pri" id="lgo">Sign in</button><div class="red small" id="lerr">${err?esc(err):''}</div>`);
+  const go=async()=>{ document.getElementById('lerr').textContent='Signing in…';
+    const {error}=await sb.auth.signInWithPassword({email:document.getElementById('lem').value.trim(),password:document.getElementById('lpw').value});
+    if(error) return loginScreen(navigator.onLine?'Wrong email or password':'You need internet to sign in the first time');
+    afterLogin(); };
+  document.getElementById('lgo').onclick=go; document.getElementById('lpw').onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+async function afterLogin(){
+  ungate(); render(); bkCheck(); status();
+  if(navigator.onLine){ try{ await sync(); }catch(e){} }
+  if(!DB.clients.length && navigator.onLine) importScreen();
+}
+function importScreen(){
+  gate(`<p>Your CRM is empty. Choose the file <b>MiddleMan CRM - my data.json</b> — you only do this once. Your phone and laptop will both see it.</p>
+  <input type="file" id="impf" accept=".json"><div id="impm" class="mut small"></div>`);
+  document.getElementById('impf').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const m=document.getElementById('impm');
+    try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.clients)||!Array.isArray(d.acts)) throw 0; DB={clients:d.clients,acts:d.acts}; }
+    catch(x){ m.textContent='That is not a MiddleMan data or backup file.'; return; }
+    m.textContent='Uploading… this takes a few seconds'; diff(); persist();
+    try{ await push(); m.textContent='Done ✓'; ungate(); render(); status(); }catch(x){ m.textContent='Upload failed — check internet and try again.'; } };
+}
+window.signOut=async()=>{ if(pending() && !confirm('Some changes are not synced yet. Sign out anyway?')) return; await sb.auth.signOut(); try{localStorage.removeItem(KEY)}catch(e){} location.reload(); };
+async function boot(){
+  load(); render(); status();
+  if(!CFG.url||!CFG.key||!window.supabase){ gate('<p class="red">App is not configured yet (config.js).</p>'); return; }
+  sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session) afterLogin(); else loginScreen();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today = () => ymd(new Date());
+const fmt = d => d ? d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4) : '';
+const byId = id => DB.clients.find(c=>c.id===id);
+function pill(s){ s=s||''; const k=s.split(' ')[0]||'none'; return s?`<span class="pill s-${k}">${esc(s)}</span>`:'<span class="pill s-none">—</span>'; }
+function tags(c){ return (c.tags||'').split('; ').filter(Boolean).map(t=>`<span class="tag ${t.startsWith('Duplicate')?'dup':''}">${esc(t.split(' —')[0])}</span>`).join(''); }
+function isDup(c){ return (c.tags||'').includes('Duplicate'); }
+function lastAct(id){ let m=''; for(const a of DB.acts) if(a.c===id && a.d>m) m=a.d; return m; }
+function srcShort(s){ return (s||'').replace(' - MMD',''); }
+function dueCls(d){ if(!d) return ''; const t=today(); return d<t?'over':(d===t?'today':''); }
+function intl(p){ p=(p||'').replace(/\D/g,''); if(p.startsWith('00')) p=p.slice(2); else if(/^01\d{9}$/.test(p)) p='2'+p; return p; }
+function waLink(p){ p=intl(p); return p?`<a class="wa" href="https://wa.me/${p}" target="_blank" rel="noopener">WhatsApp</a>`:''; }
+
+function nav(v, extra){ view=v; if(extra) Object.assign(state, extra); render(); window.scrollTo(0,0); }
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{ state.cur=null; nav(a.dataset.v); });
+document.querySelectorAll('.tabs a').forEach(a=>a.onclick=()=>{ if(a.dataset.t==='more') return moreSheet(); state.cur=null; nav(a.dataset.t); });
+
+function counts(){
+  const live = DB.clients.filter(c=>!isDup(c));
+  const t=today(); const fol = live.filter(c=>c.due && c.due<=t).length;
+  document.getElementById('ncli').textContent = live.length;
+  const n=document.getElementById('nfol'); n.textContent = fol; n.className='cnt'+(fol?' red':'');
+  const tf=document.getElementById('tfol'); if(tf) tf.textContent = fol||'';
+}
+function render(){
+  counts();
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on', a.dataset.v===view && !state.cur));
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on', a.dataset.t===view || (a.dataset.t==='more' && ['acts','mail','pipe'].includes(view))));
+  const m = document.getElementById('main');
+  if(state.cur) return m.innerHTML = profile(state.cur);
+  m.innerHTML = ({dash, follow, clients, pipe, acts, mail, calls})[view]();
+  if(view==='mail') mailCount();
+  if(view==='clients') bindClients();
+  if(view==='calls') bindCalls();
+}
+
+/* ---------- Dashboard ---------- */
+function dash(){
+  const live = DB.clients.filter(c=>!isDup(c)), t=today();
+  const by = s => live.filter(c=>c.re===s).length;
+  const over = live.filter(c=>c.due && c.due<t), tod = live.filter(c=>c.due===t);
+  const d30 = new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  const recent = DB.acts.filter(a=>a.d>=d30 && a.a!=='Note (old)').length;
+  // source performance
+  const src={};
+  for(const c of live){ const k=srcShort(c.source)||'(none)'; src[k]=src[k]||{n:0,hot:0,act:0}; src[k].n++; if(['Serious','PP','Qualify'].includes(c.re)) src[k].hot++; }
+  for(const a of DB.acts){ const c=byId(a.c); if(c){ const k=srcShort(c.source)||'(none)'; if(src[k]) src[k].act++; } }
+  const srcRows = Object.entries(src).filter(([k,v])=>v.hot||v.act).sort((a,b)=>b[1].hot-a[1].hot||b[1].act-a[1].act).slice(0,12);
+  const maxHot = Math.max(1,...srcRows.map(r=>r[1].hot));
+  const hot = live.filter(c=>['Serious','PP'].includes(c.re)).map(c=>({c,l:lastAct(c.id)})).sort((a,b)=>(a.l||'').localeCompare(b.l||''));
+  return `<h2>Dashboard</h2>
+  <button class="pri" style="width:100%;padding:14px;font-size:16px;margin-bottom:14px" onclick="nav('calls')">📞 Start calling — ${over.length+tod.length} due now</button>
+  <div class="row">
+    <div class="card kpi red go" onclick="nav('follow')"><div class="l">Overdue follow-ups</div><div class="n">${over.length}</div></div>
+    <div class="card kpi amb go" onclick="nav('follow')"><div class="l">Due today</div><div class="n">${tod.length}</div></div>
+    <div class="card kpi"><div class="l">Serious + PP</div><div class="n">${by('Serious')+by('PP')}</div></div>
+    <div class="card kpi"><div class="l">Pipeline</div><div class="n">${by('Pipeline')}</div></div>
+    <div class="card kpi grn"><div class="l">Activities (30 days)</div><div class="n">${recent}</div></div>
+    <div class="card kpi"><div class="l">Total clients</div><div class="n">${live.length.toLocaleString()}</div></div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div class="card" style="flex:1.3;min-width:340px">
+      <b>🔥 Hot clients — longest without contact first</b>
+      <div class="mobonly" style="margin-top:8px">${hot.map(({c})=>ccard(c)).join('')||'<div class="mut small">None yet.</div>'}</div>
+      <table class="deskonly" style="margin-top:8px"><tr><th>Client</th><th>Status</th><th>Last contact</th><th>Next action</th></tr>
+      ${hot.map(({c,l})=>`<tr class="click" onclick="openC('${c.id}')"><td>${esc(c.name)}</td><td>${pill(c.re)}</td><td class="${l&&l<d30?'red':''}">${fmt(l)||'<span class=red>never</span>'}</td><td class="small ${dueCls(c.due)}">${esc(c.next||'—')}</td></tr>`).join('')}
+      </table>
+    </div>
+    <div class="card" style="flex:1;min-width:300px">
+      <b>🤝 Which sources bring hot clients</b><div class="mut small">Serious / PP / Qualify per source</div>
+      <table style="margin-top:8px"><tr><th>Source</th><th>Clients</th><th>Hot</th><th style="width:35%"></th></tr>
+      ${srcRows.map(([k,v])=>`<tr class="click" onclick="nav('clients',{src:'${esc(k)} - MMD',q:'',st:'',page:0})"><td class="small">${esc(k)}</td><td>${v.n}</td><td><b>${v.hot}</b></td><td><div class="bar"><i style="width:${100*v.hot/maxHot}%"></i></div></td></tr>`).join('')}
+      </table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><b>📌 Status breakdown</b>
+    <div class="row" style="margin-top:10px">${STATUSES.slice(0,7).map(s=>`<div style="cursor:pointer" onclick="nav('clients',{st:'${s}',q:'',src:'',page:0})">${pill(s)} <b>${by(s)}</b></div>`).join('')}
+    <div style="cursor:pointer" onclick="nav('clients',{st:'(blank)',q:'',src:'',page:0})">${pill('')} <b>${live.filter(c=>!c.re).length}</b> <span class="mut small">no status yet</span></div></div>
+  </div>`;
+}
+
+/* ---------- Follow-ups ---------- */
+function follow(){
+  const live = DB.clients.filter(c=>!isDup(c) && c.next), t=today();
+  live.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const g = {Overdue:live.filter(c=>c.due&&c.due<t), Today:live.filter(c=>c.due===t), Upcoming:live.filter(c=>c.due&&c.due>t), 'No date':live.filter(c=>!c.due)};
+  return `<h2>Follow-ups</h2><p class="mut small">Call, then tap ✓ Done to write what happened and set the next follow-up.</p>
+  <button class="pri" style="width:100%;padding:12px;margin-bottom:12px" onclick="nav('calls')">📞 Call them one by one (Call mode)</button>
+  ${Object.entries(g).map(([k,arr])=>`<div class="card" style="margin-bottom:12px"><b class="${k==='Overdue'?'red':''}">${k} (${arr.length})</b>
+  ${arr.length?`<div class="mobonly" style="margin-top:8px">${arr.map(c=>ccard(c,`<button class="ab log" onclick="quickLog('${c.id}',1)">✓ Done</button>`,1)).join('')}</div><table class="deskonly" style="margin-top:8px"><tr><th>Due</th><th>Client</th><th>Status</th><th>Next action</th><th>Phone</th><th></th></tr>
+  ${arr.map(c=>`<tr><td class="${dueCls(c.due)}">${fmt(c.due)}</td><td><a class="link" onclick="openC('${c.id}')">${esc(c.name)}</a>${c.seeded?' <span class="tag">from your notes</span>':''}</td><td>${pill(c.re)}</td><td>${esc(c.next)}</td><td class="small">${esc(c.p1||'')}${waLink(c.p1)}</td><td><button onclick="quickLog('${c.id}',1)">✓ Done</button></td></tr>`).join('')}</table>`:'<div class="mut small" style="margin-top:6px">Nothing here.</div>'}</div>`).join('')}`;
+}
+function doneFollow(id){
+  const c=byId(id); const res = prompt('What happened? (saved as an activity)', ''); if(res===null) return;
+  DB.acts.push({id:'X'+Date.now(), c:id, d:today(), t:new Date().toTimeString().slice(0,5), a:'Note', dir:'To', f:`Done: ${c.next}${res?' — '+res:''}`, flag:''});
+  c.next=''; c.due=''; delete c.seeded; save(); toast('Logged ✓'); render();
+}
+
+/* ---------- Clients list ---------- */
+function filtered(){
+  const q = state.q.toLowerCase().trim();
+  let arr = DB.clients.filter(c=>{
+    if(state.hideDup && isDup(c)) return false;
+    if(state.st){ if(state.st==='(blank)'){ if(c.re) return false; } else if(c.re!==state.st) return false; }
+    if(state.src && c.source!==state.src) return false;
+    if(state.lab && (c.label||'')!==state.lab) return false;
+    if(state.tag && !(c.tags||'').includes(state.tag)) return false;
+    if(q){ const h=[c.name,c.company,c.p1,c.p2,c.p3,c.email,c.job,c.tag,c.id,c.oldcode].join(' ').toLowerCase(); if(!h.includes(q)) return false; }
+    return true; });
+  const k=state.sort, d=state.dir;
+  if(k==='last'){ const L={}; arr.forEach(c=>L[c.id]=lastAct(c.id)); arr.sort((a,b)=>d*(L[a.id]||'').localeCompare(L[b.id]||'')); }
+  else { const v=c=>{ const x=String(c[k]??'').trim(); return /[A-Za-z0-9\u0600-\u06FF]/.test(x)?x:''; }; arr.sort((a,b)=>{ const x=v(a),y=v(b); if(!x!==!y) return x?-1:1; return d*x.localeCompare(y); }); }
+  return arr;
+}
+function clients(){
+  const arr = filtered(), P=100, pages=Math.max(1,Math.ceil(arr.length/P)); state.page=Math.min(state.page,pages-1);
+  const pg = arr.slice(state.page*P, state.page*P+P);
+  const sources=[...new Set(DB.clients.map(c=>c.source).filter(Boolean))].sort();
+  const opt=(v,cur,l)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l??v)}</option>`;
+  const th=(k,l)=>`<th onclick="sortBy('${k}')">${l}${state.sort===k?(state.dir>0?' ▲':' ▼'):''}</th>`;
+  return `<h2>Clients</h2>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search name, company, phone, email, campaign…" value="${esc(state.q)}">
+    <button class="fbtn" onclick="state.showF=!state.showF;render()">⚙ Filters${(state.st||state.src||state.lab||state.tag)?' •':''}</button>
+    <div class="filters ${state.showF?'open':''}">
+    <select id="st"><option value="">All statuses</option>${STATUSES.map(s=>opt(s,state.st)).join('')}${opt('(blank)',state.st,'No status')}</select>
+    <select id="src"><option value="">All sources</option>${sources.map(s=>opt(s,state.src,srcShort(s))).join('')}</select>
+    <select id="lab"><option value="">RE + RC</option>${['RE','RC','RE/RC'].map(s=>opt(s,state.lab)).join('')}</select>
+    <select id="tg"><option value="">All tags</option>${['Needs name','No phone','Phone damaged','Duplicate'].map(s=>opt(s,state.tag)).join('')}</select>
+    <label class="small"><input type="checkbox" id="hd" ${state.hideDup?'checked':''}> hide duplicates</label>
+    </div>
+    <button class="pri deskonly" onclick="addClient()">+ New</button>
+  </div>
+  <div class="mut small" style="margin-bottom:6px">${arr.length.toLocaleString()} clients · page ${state.page+1}/${pages}
+   <button onclick="state.page=Math.max(0,state.page-1);render()">‹</button> <button onclick="state.page=Math.min(${pages-1},state.page+1);render()">›</button></div>
+  <div class="mobonly">${pg.map(c=>ccard(c)).join('')||'<div class="mut">No clients match.</div>'}
+   <div class="toolbar" style="justify-content:center"><button onclick="state.page=Math.max(0,state.page-1);render();scrollTo(0,0)">‹ Previous</button><span class="mut small">${state.page+1}/${pages}</span><button onclick="state.page=Math.min(${pages-1},state.page+1);render();scrollTo(0,0)">Next ›</button></div></div>
+  <div class="tablewrap deskonly"><table>
+   <tr>${th('id','ID')}${th('name','Name')}${th('re','RE status')}${th('company','Company / Job')}${th('p1','Phone')}${th('source','Source')}${th('tag','Campaign')}${th('last','Last contact')}${th('due','Next action')}</tr>
+   ${pg.map(c=>`<tr class="click" onclick="openC('${c.id}')"><td class="mut small">${c.id}</td><td><b>${esc(c.name)||'<span class=mut>(no name)</span>'}</b> ${tags(c)}</td><td>${pill(c.re)}</td><td class="small">${esc(c.company||'')}${c.job?'<br><span class=mut>'+esc(c.job)+'</span>':''}</td><td class="small">${esc(c.p1||'')}</td><td class="small">${esc(srcShort(c.source))}</td><td class="small">${esc(c.tag||'')}</td><td class="small">${fmt(lastAct(c.id))}</td><td class="small ${dueCls(c.due)}">${c.due?fmt(c.due)+' · ':''}${esc(c.next||'')}</td></tr>`).join('')}
+  </table></div>`;
+}
+function sortBy(k){ if(state.sort===k) state.dir*=-1; else { state.sort=k; state.dir=1; } render(); }
+function bindClients(){
+  const q=document.getElementById('q');
+  q.oninput=()=>{ state.q=q.value; state.page=0; const p=q.selectionStart; render(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(p,p); };
+  for(const [id,k] of [['st','st'],['src','src'],['lab','lab'],['tg','tag']]) document.getElementById(id).onchange=e=>{ state[k]=e.target.value; state.page=0; render(); };
+  document.getElementById('hd').onchange=e=>{ state.hideDup=e.target.checked; render(); };
+}
+
+/* ---------- Client profile ---------- */
+function openC(id){ state.cur=id; render(); window.scrollTo(0,0); }
+function profile(id){
+  const c=byId(id); if(!c) return 'Not found';
+  const acts = DB.acts.filter(a=>a.c===id).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
+  const F=(k,v,...r)=>(r.length?r[0]:v)?`<div class="field"><div class="k">${k}</div><div class="v">${v}</div></div>`:'';
+  const ph=p=>p?`${esc(p)} <a class="wa" href="tel:+${intl(p)}">Call</a>${waLink(p)}`:'';
+  return `<div class="toolbar"><button onclick="state.cur=null;render()">← Back</button><span class="mut small">${c.id} · original row ${c.row||'new'}</span></div>
+  <h2>${esc(c.prefix||'')} ${esc(c.name)||'(no name)'} ${pill(c.re)} ${tags(c)}</h2>
+  <div class="bigact">${c.p1?`<a class="ab call" href="tel:+${intl(c.p1)}">📞 Call</a><a class="ab wa" href="https://wa.me/${intl(c.p1)}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}${c.email?`<a class="ab" href="mailto:${esc(c.email)}">✉️ Email</a>`:''}<button class="ab log" onclick="quickLog('${id}')">📝 Log call</button></div>
+  <div class="grid2">
+   <div>
+    <div class="card o1" style="margin-bottom:14px">
+      <div class="toolbar"><b style="flex:1">Status</b>
+       RE <select onchange="setF('${id}','re',this.value)">${['',...STATUSES].map(s=>`<option ${s===(c.re||'')?'selected':''}>${s}</option>`).join('')}</select>
+       RC <select onchange="setF('${id}','rc',this.value)">${['',...STATUSES].map(s=>`<option ${s===(c.rc||'')?'selected':''}>${s}</option>`).join('')}</select></div>
+      <b>⏰ Next action</b>
+      <div class="toolbar" style="margin-top:6px"><input id="nx" style="flex:1" placeholder="e.g. Send Coral Coves offer" value="${esc(c.next||'')}"><input type="date" id="nd" value="${c.due||''}"><button class="pri" onclick="setNext('${id}')">Save</button></div>
+      <div class="datefast">${FAST.map(([l,n])=>`<button class="chip" onclick="document.getElementById('nd').value=addDays(${n})">${l}</button>`).join('')}</div>
+    </div>
+    <div class="card o4">
+      <div class="toolbar"><b style="flex:1">Details</b><button onclick="editClient('${id}')">✎ Edit</button></div>
+      ${F('Phone 1',ph(c.p1))}${F('Phone 2',ph(c.p2))}${F('Phone 3',ph(c.p3))}${F('Phone issue','<span class=red>'+esc(c.phonenote||'')+'</span>',c.phonenote)}
+      ${F('Email',c.email?`<a class="link" href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}${F('Unverified email','<span class=mut>'+esc(c.uemail||'')+'</span>',c.uemail)}${F('Email note','<span class="mut small">'+esc(c.emailnote||'')+'</span>',c.emailnote)}
+      ${F('Company',esc(c.company))}${F('Job title',esc(c.job))}${F('Department',esc(c.dept))}
+      ${F('Source',esc(c.source))}${F('Campaign',esc(c.tag))}${F('Labels',esc(c.label))}
+      ${F('Destination',esc(c.dest))}${F('Unit',esc(c.unit))}${F('Country',esc(c.country))}${F('Address',esc(c.address))}
+      ${F('Gender',esc(c.gender))}${F('Birth date',fmt(c.birth))}${F('Spouse',esc(c.spouse))}${F('Children',esc(c.children))}
+      ${F('Notes',esc(c.notes))}${F('Old code','<span class="mut small">'+esc(c.oldcode||'')+'</span>',c.oldcode)}
+    </div>
+   </div>
+   <div>
+    <div class="card o2 deskonly" style="margin-bottom:14px"><b>➕ Log activity</b>
+      <div class="toolbar" style="margin-top:8px">
+       <select id="la">${ACTIONS.map(a=>`<option>${a}</option>`).join('')}</select>
+       <select id="ld"><option>To</option><option>From</option></select>
+       <input type="date" id="ldt" value="${today()}"><input type="time" id="ltm" value="${new Date().toTimeString().slice(0,5)}">
+      </div>
+      <textarea id="lf" rows="2" placeholder="What happened?"></textarea>
+      <div style="margin-top:6px;text-align:right"><button class="pri" onclick="logAct('${id}')">Save activity</button></div>
+    </div>
+    <div class="card o3"><b>History (${acts.length})</b>
+     <div class="tl" style="margin-top:12px">${acts.map(a=>`<div class="tli ${a.a==='Note (old)'?'old':''} ${a.dir==='From'?'from':''}"><div class="h">${fmt(a.d)||'no date'} ${a.t||''} · <b>${esc(a.a)}</b> ${a.dir?(a.dir==='From'?'← from client':'→ to client'):''} ${a.flag?'<span class=tag>'+esc(a.flag)+'</span>':''} <a class="link small" onclick="delAct('${a.id}')" title="remove">✕</a></div>${esc(a.f)}</div>`).join('')||'<div class="mut">No activity yet.</div>'}</div>
+    </div>
+   </div>
+  </div>`;
+}
+function setF(id,k,v){ byId(id)[k]=v; save(); toast('Saved'); render(); }
+function setNext(id){ const c=byId(id); c.next=document.getElementById('nx').value.trim(); c.due=document.getElementById('nd').value; delete c.seeded; save(); toast('Follow-up saved'); render(); }
+function logAct(id){
+  const f=document.getElementById('lf').value.trim(); if(!f) return toast('Write what happened first');
+  DB.acts.push({id:'X'+Date.now(), c:id, d:document.getElementById('ldt').value, t:document.getElementById('ltm').value, a:document.getElementById('la').value, dir:document.getElementById('ld').value, f, flag:''});
+  save(); toast('Activity saved'); render();
+}
+function delAct(aid){ if(!confirm('Remove this activity?')) return; DB.acts=DB.acts.filter(a=>a.id!==aid); save(); render(); }
+
+/* ---------- v2: cards, quick log, more ---------- */
+const FAST=[['Tomorrow',1],['In 3 days',3],['Next week',7],['In 2 weeks',14],['In a month',30]];
+function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return ymd(d); }
+function callBtns(c){ return c.p1?`<a class="ab call" href="tel:+${intl(c.p1)}">📞 Call</a><a class="ab wa" href="https://wa.me/${intl(c.p1)}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''; }
+function ccard(c, extra, noLog){ const l=lastAct(c.id);
+  return `<div class="cc" onclick="openC('${c.id}')"><div class="cc1"><b>${esc(c.name)||'<span class=mut>(no name)</span>'}</b>${pill(c.re)}</div>
+  <div class="mut small">${esc(c.company||srcShort(c.source)||'')}${l?' · last contact '+fmt(l):''}</div>
+  ${c.next?`<div class="small ${dueCls(c.due)}" style="margin-top:3px">⏰ ${c.due?fmt(c.due)+' · ':''}${esc(c.next)}</div>`:''}
+  <div class="acts" onclick="event.stopPropagation()">${callBtns(c)}${extra||''}${noLog?'':`<button class="ab log" onclick="quickLog('${c.id}')">📝 Log</button>`}</div></div>`; }
+function quickLog(id, fromFollow, onSaved){
+  const c=byId(id); if(!c) return;
+  const m=document.createElement('div'); m.className='modal';
+  const chips=(g,arr,on)=>`<div class="chips" data-g="${g}">${arr.map(x=>`<button type="button" class="chip ${x===on?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  m.innerHTML=`<div class="box"><h3 style="margin:0 0 2px">${esc(c.name)||'(no name)'}</h3>
+   ${fromFollow&&c.next?`<div class="mut small">Follow-up: ${esc(c.next)}</div>`:''}
+   <div class="qlab">How</div>${chips('a',ACTIONS.filter(a=>a!=='Note'),'Call')}
+   <div class="qlab">What happened</div>${chips('q',['No answer','Busy, call later','Interested','Sent offer','Wants a meeting','Not interested'],'')}
+   <textarea id="qf" rows="3" placeholder="Write the feedback…"></textarea>
+   <div class="qlab">Status</div>${chips('s',STATUSES.filter(s=>s!=='None'),c.re||'')}
+   <div class="qlab">Next follow-up</div>${chips('n',[...FAST.map(f=>f[0]),'No follow-up'],fromFollow?'':(c.due?'':'Tomorrow'))}
+   <div class="toolbar"><input type="date" id="qd" value="${fromFollow?'':(c.due||addDays(1))}"><input id="qn" style="flex:1" placeholder="Next action" value="${esc(fromFollow?'Call back':(c.next||'Call back'))}"></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1" onclick="this.closest('.modal').remove()">Cancel</button><button class="pri" style="flex:2" id="qs">Save</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick=e=>{ if(e.target===m) m.remove(); };
+  m.querySelectorAll('.chips').forEach(box=>box.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const g=box.dataset.g;
+    if(g==='q'){ const t=m.querySelector('#qf'); t.value=(t.value?t.value+' — ':'')+b.dataset.v; if(b.dataset.v==='No answer'){ sel('a','Call'); } return; }
+    const was=b.classList.contains('on'); box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); if(!(was&&g==='s')) b.classList.add('on');
+    if(g==='n'){ const f=FAST.find(x=>x[0]===b.dataset.v); m.querySelector('#qd').value=f?addDays(f[1]):''; if(!f) m.querySelector('#qn').value=''; else if(!m.querySelector('#qn').value) m.querySelector('#qn').value='Call back'; } });
+  function sel(g,v){ m.querySelectorAll(`.chips[data-g="${g}"] .chip`).forEach(x=>x.classList.toggle('on',x.dataset.v===v)); }
+  const val=g=>{ const b=m.querySelector(`.chips[data-g="${g}"] .chip.on`); return b?b.dataset.v:''; };
+  m.querySelector('#qs').onclick=()=>{
+    const f=m.querySelector('#qf').value.trim(), a=val('a')||'Call';
+    const st=val('s'), due=m.querySelector('#qd').value, nx=m.querySelector('#qn').value.trim();
+    const text=(fromFollow&&c.next?`Done: ${c.next}`+(f?' — ':''):'')+f;
+    if(!text) return toast('Write what happened (or tap a quick answer)');
+    DB.acts.push({id:'X'+Date.now(), c:id, d:today(), t:new Date().toTimeString().slice(0,5), a, dir:'To', f:text, flag:''});
+    if(st!==(c.re||'')) c.re=st;
+    if(due){ c.due=due; c.next=nx||'Call back'; } else if(val('n')==='No follow-up'||fromFollow){ c.due=''; c.next=''; }
+    delete c.seeded; save(); m.remove(); toast(c.due?`Saved ✓ — follow-up ${fmt(c.due)}`:'Saved ✓'); if(onSaved) onSaved(); else render();
+  };
+}
+function moreSheet(){
+  const m=document.createElement('div'); m.className='modal';
+  const it=(i,l,f)=>`<button style="width:100%;text-align:left;padding:13px;margin-bottom:6px;font-size:15px" onclick="this.closest('.modal').remove();${f}">${i}&nbsp; ${l}</button>`;
+  m.innerHTML=`<div class="box"><h3 style="margin-top:0">More</h3>
+   ${it('🧭','Pipeline',"state.cur=null;nav('pipe')")}${it('📝','Activities',"state.cur=null;nav('acts')")}${it('✉️','Email campaign',"state.cur=null;nav('mail')")}${it('➕','New client','addClient()')}
+   ${it('⬇','Export clients (Excel)',"exportCSV('clients')")}${it('⬇','Export activities (Excel)',"exportCSV('acts')")}
+   ${it('💾','Backup file','backup()')}${it('📂','Restore backup',"document.getElementById('imp').click()")}${it('⎋','Sign out','signOut()')}
+   <button class="pri" style="width:100%;margin-top:4px" onclick="this.closest('.modal').remove()">Close</button></div>`;
+  m.onclick=e=>{ if(e.target===m) m.remove(); };
+  document.body.appendChild(m);
+}
+Object.assign(window,{quickLog,moreSheet,addDays});
+
+/* ---------- v3: Call mode ---------- */
+const CMK=KEY+'_callmode';
+const RANK={Serious:0,PP:1,Qualify:2,Pipeline:3,'Long Term':4,'':5,'No Answer':6};
+function cmGet(){ try{ return JSON.parse(localStorage.getItem(CMK)||'null'); }catch(e){ return null; } }
+function cmSet(s){ try{ if(s) localStorage.setItem(CMK,JSON.stringify(s)); else localStorage.removeItem(CMK); }catch(e){} }
+function callable(c){ return !isDup(c) && c.re!=='Not Interested' && (c.p1||c.p2||c.p3); }
+function qsort(arr){ const t=today();
+  const b=c=>!c.due?2:(c.due<=t?0:3);
+  return arr.sort((x,y)=>b(x)-b(y) || (b(x)===0?(x.due||'').localeCompare(y.due||''):0) || (RANK[x.re||'']??5)-(RANK[y.re||'']??5) || (x.due||'9999').localeCompare(y.due||'9999') || (x.name||'').localeCompare(y.name||'')); }
+function dueNow(){ const t=today(); return DB.clients.filter(c=>callable(c) && c.due && c.due<=t); }
+function cmLists(){
+  const due=dueNow(), g={};
+  for(const c of due){ const k=(c.next||'').trim(); (g[k]=g[k]||[]).push(c); }
+  const groups=[], personal=[];
+  for(const [k,arr] of Object.entries(g)){ if(arr.length>=3 && k) groups.push({name:k,arr}); else personal.push(...arr); }
+  groups.sort((a,b)=>b.arr.length-a.arr.length);
+  return {due, personal, groups};
+}
+function cmBuilt(){ const f=state.cmf||{};
+  return DB.clients.filter(c=>callable(c) && (!f.st||(f.st==='(blank)'?!c.re:c.re===f.st)) && (!f.src||c.source===f.src) && (!f.tag||c.tag===f.tag) && (!f.fresh||!lastAct(c.id))); }
+function cmStart(name, arr){
+  arr=qsort(arr.slice()); if(!arr.length) return toast('Nobody to call in this list');
+  cmSet({name, ids:arr.map(c=>c.id), i:0, done:0, na:0, skip:0, started:today()}); state.cur=null; nav('calls');
+}
+function cmStartKey(k){ const L=cmLists();
+  if(k==='all') return cmStart('All due now', L.due);
+  if(k==='personal') return cmStart('Personal follow-ups', L.personal);
+  if(k==='built') return cmStart(state.cmf&&Object.values(state.cmf).some(Boolean)?'My list':'All clients', cmBuilt());
+  const g=L.groups[+k]; if(g) cmStart(g.name, g.arr); }
+function cmCur(s){ s=s||cmGet(); if(!s) return null;
+  while(s.i<s.ids.length && !byId(s.ids[s.i])) s.i++;
+  return s.i<s.ids.length ? byId(s.ids[s.i]) : null; }
+function cmNext(k){ const s=cmGet(); if(!s) return; if(k) s[k]=(s[k]||0)+1; s.i++; cmSet(s); render(); window.scrollTo(0,0); }
+function cmBack(){ const s=cmGet(); if(!s||s.i<=0) return; s.i--; cmSet(s); render(); }
+function cmNoAnswer(){ const c=cmCur(); if(!c) return;
+  DB.acts.push({id:'X'+Date.now(), c:c.id, d:today(), t:new Date().toTimeString().slice(0,5), a:'Call', dir:'To', f:'No answer', flag:''});
+  if(!c.re) c.re='No Answer'; c.due=addDays(1); if(!c.next) c.next='Call back'; delete c.seeded;
+  save(); toast('No answer — tomorrow ✓'); cmNext('na'); }
+function cmLog(){ const c=cmCur(); if(!c) return; quickLog(c.id, 1, ()=>cmNext('done')); }
+function cmStop(){ if(!confirm('Stop this call list?')) return; cmSet(null); render(); }
+function calls(){
+  const s=cmGet();
+  if(s){ const c=cmCur(s), n=s.ids.length;
+    if(!c){ return `<h2>🎉 List finished</h2><div class="cm-card"><b>${esc(s.name)}</b>
+      <div class="row" style="margin-top:12px"><div class="card kpi grn"><div class="l">Logged</div><div class="n">${s.done||0}</div></div><div class="card kpi amb"><div class="l">No answer</div><div class="n">${s.na||0}</div></div><div class="card kpi"><div class="l">Skipped</div><div class="n">${s.skip||0}</div></div></div>
+      <button class="pri" style="width:100%;margin-top:14px;padding:12px" onclick="cmSet(null);render()">Choose another list</button></div>`; }
+    const acts=DB.acts.filter(a=>a.c===c.id).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t)).slice(0,3);
+    const ph=[c.p1,c.p2,c.p3].filter(Boolean);
+    return `<div class="cm-top"><div class="t"><b>📞 ${esc(s.name)}</b><div class="mut small">${s.i+1} of ${n} · ✓ ${s.done||0} · no answer ${s.na||0}</div></div>
+      <button onclick="cmBack()" ${s.i?'':'disabled'}>‹ Back</button><button onclick="cmStop()">■ Stop</button></div>
+    <div class="cm-prog"><i style="width:${100*s.i/n}%"></i></div>
+    <div class="cm-card">
+      <div class="cc1"><div class="cm-name">${esc(c.prefix||'')} ${esc(c.name)||'(no name)'}</div>${pill(c.re)}</div>
+      <div class="mut small">${esc([c.company,c.job].filter(Boolean).join(' · ')||srcShort(c.source)||'')}${c.tag?' · '+esc(c.tag):''}${c.country?' · '+esc(c.country):''}</div>
+      ${c.next?`<div class="small ${dueCls(c.due)}" style="margin-top:6px">⏰ ${c.due?fmt(c.due)+' · ':''}${esc(c.next)}</div>`:''}
+      ${ph.map(p=>`<div class="cm-ph">${esc(p)} <a class="wa" href="tel:+${intl(p)}">Call</a>${waLink(p)}</div>`).join('')}
+      <div class="cm-big"><a class="ab call" href="tel:+${intl(ph[0])}">📞 Call</a><a class="ab wa" href="https://wa.me/${intl(ph[0])}" target="_blank" rel="noopener">💬 WhatsApp</a></div>
+      <div class="cm-out">
+        <button class="ab log" style="grid-column:1/-1" onclick="cmLog()">📝 Log feedback &amp; next ›</button>
+        <button class="ab na" onclick="cmNoAnswer()">🔕 No answer</button>
+        <button class="ab skip" onclick="cmNext('skip')">Skip ›</button>
+      </div>
+      ${c.notes?`<div class="cm-hist"><b>Notes:</b> ${esc(c.notes)}</div>`:''}
+      <div class="cm-hist">${acts.map(a=>`<div><span class="mut">${fmt(a.d)} · ${esc(a.a)}:</span> ${esc(a.f)}</div>`).join('')||'<span class="mut">No contact yet.</span>'}
+      <a class="link small" onclick="openC('${c.id}')">Open full profile</a></div>
+    </div>`;
+  }
+  const L=cmLists(), f=state.cmf=state.cmf||{};
+  const sources=[...new Set(DB.clients.map(c=>c.source).filter(Boolean))].sort();
+  const camps=[...new Set(DB.clients.map(c=>c.tag).filter(Boolean))].sort();
+  const o=(v,cur,l)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l??v)}</option>`;
+  const btn=(k,label,n,red)=>`<button class="lst ${red?'red':''}" onclick="cmStartKey('${k}')"><span>▶ ${esc(label)}</span><span class="n">${n}</span></button>`;
+  return `<h2>📞 Call mode</h2><p class="mut small">Pick a list. It shows one client at a time — overdue first, then Serious → PP → Qualify. After you log the call it moves to the next one.</p>
+  <div class="card" style="margin-bottom:12px"><b>Due now</b><div style="margin-top:8px">
+    ${btn('all','All due & overdue',L.due.length,1)}
+    ${L.personal.length?btn('personal','Personal follow-ups',L.personal.length):''}
+    ${L.groups.map((g,i)=>btn(i,g.name,g.arr.length)).join('')}
+    ${L.due.length?'':'<div class="mut small">Nothing due — great job.</div>'}</div></div>
+  <div class="card"><b>Or build a list</b>
+    <div class="toolbar" style="margin-top:8px">
+     <select id="cf-st"><option value="">All statuses</option>${STATUSES.filter(s=>s!=='Not Interested'&&s!=='None').map(s=>o(s,f.st)).join('')}${o('(blank)',f.st,'No status')}</select>
+     <select id="cf-src"><option value="">All sources</option>${sources.map(s=>o(s,f.src,srcShort(s))).join('')}</select>
+     <select id="cf-tag"><option value="">All campaigns</option>${camps.map(s=>o(s,f.tag)).join('')}</select>
+     <label class="small"><input type="checkbox" id="cf-fresh" ${f.fresh?'checked':''}> never contacted only</label></div>
+    ${btn('built','Start this list',cmBuilt().length)}</div>`;
+}
+function bindCalls(){ for(const [id,k] of [['cf-st','st'],['cf-src','src'],['cf-tag','tag']]){ const e=document.getElementById(id); if(e) e.onchange=()=>{ state.cmf[k]=e.value; render(); }; }
+  const fr=document.getElementById('cf-fresh'); if(fr) fr.onchange=()=>{ state.cmf.fresh=fr.checked; render(); }; }
+Object.assign(window,{cmStartKey,cmNext,cmBack,cmNoAnswer,cmLog,cmStop,cmSet});
+
+/* ---------- Edit / New ---------- */
+const EDIT=[['name','Name'],['prefix','Prefix'],['p1','Phone 1'],['p2','Phone 2'],['p3','Phone 3'],['email','Email'],['company','Company'],['job','Job title'],['source','Source'],['tag','Campaign'],['label','Labels (RE/RC)'],['dest','Destination'],['unit','Unit'],['country','Country'],['address','Address'],['gender','Gender'],['birth','Birth date (yyyy-mm-dd)'],['notes','Notes'],['tags','CRM tags']];
+function editClient(id, isNew){
+  const c = id?byId(id):{};
+  const m=document.createElement('div'); m.className='modal';
+  m.innerHTML=`<div class="box"><h3 style="margin-top:0">${isNew?'New client':'Edit client'}</h3><div class="form">${EDIT.map(([k,l])=>`<label class="${['notes','address'].includes(k)?'full':''}">${l}<input data-k="${k}" type="${/^p\d/.test(k)?'tel':k==='email'?'email':'text'}" value="${esc(c[k]||'')}"></label>`).join('')}</div>
+  <div style="text-align:right;margin-top:14px"><button onclick="this.closest('.modal').remove()">Cancel</button> <button class="pri" id="sv">Save</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#sv').onclick=()=>{
+    const v={}; m.querySelectorAll('input[data-k]').forEach(i=>v[i.dataset.k]=i.value.trim());
+    if(!v.name && !v.p1) return toast('Add at least a name or phone');
+    let t=c; if(isNew){ t={id:'N'+Date.now().toString(36).toUpperCase(),re:'',next:'',due:''}; DB.clients.push(t); }
+    Object.assign(t,v); save(); m.remove(); toast('Saved'); openC(t.id);
+  };
+}
+function addClient(){ editClient(null,true); }
+
+/* ---------- Pipeline ---------- */
+function pipe(){
+  const live=DB.clients.filter(c=>!isDup(c));
+  return `<h2>Pipeline</h2><p class="mut">Hot stages first. Change a client's stage from its page.</p><div class="board">
+  ${['Serious','PP','Qualify','Pipeline','Long Term','No Answer','Not Interested'].map(s=>{ const arr=live.filter(c=>c.re===s).map(c=>({c,l:lastAct(c.id)})).sort((a,b)=>(b.l||'').localeCompare(a.l||''));
+   return `<div class="col"><h4>${pill(s)}<span>${arr.length}</span></h4>${arr.slice(0,150).map(({c,l})=>`<div class="mini" onclick="openC('${c.id}')"><b>${esc(c.name)||'(no name)'}</b><div class="mut small">${esc(srcShort(c.source))}${l?' · '+fmt(l):''}</div>${c.next?`<div class="small ${dueCls(c.due)}">⏰ ${esc(c.next)}</div>`:''}</div>`).join('')}${arr.length>150?`<div class="mut small">+${arr.length-150} more — see Clients</div>`:''}</div>`; }).join('')}
+  </div>`;
+}
+
+/* ---------- Activities ---------- */
+function acts(){
+  const q=state.aq.toLowerCase();
+  const arr=DB.acts.filter(a=>a.a!=='Note (old)' || state.old).filter(a=>{ if(!q) return true; const c=byId(a.c)||{}; return (a.f+' '+(c.name||'')+' '+a.a).toLowerCase().includes(q); }).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
+  return `<h2>Activities</h2><div class="toolbar"><input type="search" id="aq" placeholder="Search feedback or client…" value="${esc(state.aq)}" onchange="state.aq=this.value;render()"><label class="small"><input type="checkbox" ${state.old?'checked':''} onchange="state.old=this.checked;render()"> include old notes (2024–25)</label></div>
+  <div class="mobonly">${arr.slice(0,300).map(a=>{const c=byId(a.c)||{}; return `<div class="cc" onclick="openC('${a.c}')"><div class="cc1"><b>${esc(c.name||'')}</b><span class="mut small">${fmt(a.d)} ${a.t||''}</span></div><div class="small"><b>${esc(a.a)}</b> · ${esc(a.f)}</div></div>`}).join('')}</div>
+  <div class="tablewrap deskonly"><table><tr><th>Date</th><th>Time</th><th>Client</th><th>Action</th><th>Dir.</th><th>Feedback</th></tr>
+  ${arr.map(a=>{const c=byId(a.c)||{}; return `<tr class="click" onclick="openC('${a.c}')"><td class="small">${fmt(a.d)}</td><td class="small">${a.t||''}</td><td>${esc(c.name||'')}</td><td>${esc(a.a)}</td><td class="small">${esc(a.dir)}</td><td class="small">${esc(a.f)} ${a.flag?'<span class=tag>'+esc(a.flag)+'</span>':''}</td></tr>`}).join('')}
+  </table></div>`;
+}
+
+/* ---------- Email campaign ---------- */
+state.m={st:'',src:'',lab:'',subj:'',body:'Dear {name},\n\n\n\nBest regards,\nMohannad Gohar'};
+function audience(){ const m=state.m; return DB.clients.filter(c=>!isDup(c) && c.email && /@/.test(c.email) && (!m.st||(m.st==='(blank)'?!c.re:c.re===m.st)) && (!m.src||c.source===m.src) && (!m.lab||c.label===m.lab)); }
+function mail(){
+  const m=state.m, sources=[...new Set(DB.clients.map(c=>c.source).filter(Boolean))].sort();
+  const o=(v,cur,l)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l??v)}</option>`;
+  return `<h2>Email campaign</h2>
+  <p class="mut">Pick who gets it, write the message, then send. Only verified emails are used (the unverified DH emails are never included).</p>
+  <div class="card" style="margin-bottom:14px"><b>1 · Who</b><div class="toolbar" style="margin-top:8px">
+   <select onchange="state.m.st=this.value;mailCount()"><option value="">All statuses</option>${STATUSES.map(s=>o(s,m.st)).join('')}${o('(blank)',m.st,'No status')}</select>
+   <select onchange="state.m.src=this.value;mailCount()"><option value="">All sources</option>${sources.map(s=>o(s,m.src,srcShort(s))).join('')}</select>
+   <select onchange="state.m.lab=this.value;mailCount()"><option value="">RE + RC</option>${['RE','RC','RE/RC'].map(s=>o(s,m.lab)).join('')}</select>
+   <b id="mc"></b></div></div>
+  <div class="card" style="margin-bottom:14px"><b>2 · Message</b>
+   <input style="width:100%;margin:8px 0" placeholder="Subject" value="${esc(m.subj)}" oninput="state.m.subj=this.value">
+   <textarea rows="9" oninput="state.m.body=this.value">${esc(m.body)}</textarea>
+   <div class="mut small">{name} becomes each client's name when you use the mail-merge file.</div></div>
+  <div class="card"><b>3 · Send</b><div class="toolbar" style="margin-top:8px">
+   <button class="pri" onclick="mailOpen()">Open in my email (BCC, batches of 50)</button>
+   <button onclick="mailCopy()">Copy all emails</button>
+   <button onclick="mailMerge()">⬇ Mail-merge file (personal "Dear name")</button>
+   <label class="small"><input type="checkbox" id="mlog" checked> log as Email activity on each client</label></div>
+   <div class="mut small">BCC = one email, nobody sees the others. For a separate personal email to each client, use the mail-merge file with Gmail/Outlook mail merge — or we connect your Gmail later and send from here.</div>
+   <div id="batches" style="margin-top:10px"></div></div>`;
+}
+function mailCount(){ const n=audience().length; const e=document.getElementById('mc'); if(e) e.textContent=`→ ${n} clients with a valid email`; }
+function mailLog(arr){ if(!document.getElementById('mlog').checked) return; const d=today(), t=new Date().toTimeString().slice(0,5); arr.forEach(c=>DB.acts.push({id:'E'+Date.now()+c.id,c:c.id,d,t,a:'Email',dir:'To',f:'Campaign: '+(state.m.subj||'(no subject)'),flag:''})); save(); }
+function mailOpen(){
+  const arr=audience(); if(!arr.length) return toast('No clients in this selection'); if(!state.m.subj) return toast('Write a subject first');
+  const body=state.m.body.replace(/\{name\}/g,'').replace(/Dear\s*,/,'Dear Sir/Madam,');
+  let h=''; for(let i=0;i<arr.length;i+=50){ const b=arr.slice(i,i+50).map(c=>c.email).join(',');
+    h+=`<a class="btn" style="display:inline-block;margin:3px" target="_blank" href="mailto:?bcc=${encodeURIComponent(b)}&subject=${encodeURIComponent(state.m.subj)}&body=${encodeURIComponent(body)}">Batch ${i/50+1} (${Math.min(50,arr.length-i)})</a>`; }
+  document.getElementById('batches').innerHTML='Click each batch to open it in your email app:<br>'+h; mailLog(arr); toast(arr.length+' emails ready');
+}
+function mailCopy(){ const t=audience().map(c=>c.email).join('; '); navigator.clipboard?.writeText(t).then(()=>toast('Emails copied'),()=>prompt('Copy:',t)); }
+function mailMerge(){ const arr=audience(); dl(`Mail merge ${today()}.csv`, csv([['Name','Email','Company','Subject','Message'],...arr.map(c=>[c.name,c.email,c.company,state.m.subj,state.m.body.replace(/\{name\}/g,c.name||'')])]),'text/csv'); mailLog(arr); }
+
+/* ---------- Export / backup ---------- */
+function dl(name, text, type){ const b=new Blob([text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function csv(rows){ return '﻿'+rows.map(r=>r.map(v=>{ v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(',')).join('\r\n'); }
+function exportCSV(which){
+  if(which==='clients'){ const K=['id','name','prefix','re','rc','label','source','tag','p1','p2','p3','email','uemail','company','job','dept','dest','unit','country','address','gender','birth','notes','tags','next','due'];
+    dl(`MiddleMan clients ${today()}.csv`, csv([K,...DB.clients.map(c=>K.map(k=>c[k]))]), 'text/csv'); }
+  else { const rows=DB.acts.map(a=>[a.c,(byId(a.c)||{}).name,a.d,a.t,a.a,a.dir,a.f,a.flag]);
+    dl(`MiddleMan activities ${today()}.csv`, csv([['Client ID','Client','Date','Time','Action','Direction','Feedback','Flag'],...rows]), 'text/csv'); }
+}
+function backup(){ dl(`MiddleMan CRM backup ${today()}.json`, JSON.stringify(DB), 'application/json'); try{localStorage.setItem(KEY+'_bk',today())}catch(e){} toast('Backup downloaded'); bkCheck(); }
+function bkCheck(){ let last=''; try{last=localStorage.getItem(KEY+'_bk')||''}catch(e){}
+  const days = last ? Math.floor((Date.parse(today())-Date.parse(last))/864e5) : null;
+  const el=document.getElementById('bk'); if(!el) return;
+  if(days===null || days>=7){ el.style.display=''; el.textContent = days===null ? '⚠ No backup yet — click to save one' : `⚠ Last backup ${days} days ago — click to save`; }
+  else el.style.display='none'; }
+function restore(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.clients||!d.acts) throw 0; DB=d; save(); toast('Backup restored'); render(); }catch(e){ toast('That file is not a CRM backup'); } }; r.readAsText(f); inp.value=''; }
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');
+const seed=fs.readFileSync('seed.json','utf8'); const html=fs.readFileSync('../app/index.html','utf8');
+(async()=>{ const b=await chromium.launch();
+ for(const [dn,dev] of [['15PM',devices['iPhone 15 Pro Max']],['SE',devices['iPhone SE']],['iPad',devices['iPad Mini']]]) for(const lang of ['en','ar']){
+ const c=await b.newContext({...dev}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ await p.route('http://localhost:8766/boot.html',r=>r.fulfill({contentType:'text/html',body:html}));
+ await p.addInitScript(([seed,lang])=>{ localStorage.setItem('middleman_crm_v1',seed); localStorage.setItem('mm_me',JSON.stringify({name:'M',is_owner:false,org:'Somabay',status:'active'})); localStorage.setItem('mm_wel','done'); localStorage.setItem('mm_lang',lang); localStorage.setItem('mm_brief','2099-01-01'); },[seed,lang]);
+ await p.goto('http://localhost:8766/boot.html'); await p.waitForFunction(()=>!document.getElementById('splash'),null,{timeout:60000});
+ await p.evaluate(()=>{ const g=document.getElementById('gate'); if(g) g.style.display='none'; document.querySelectorAll('.modal').forEach(x=>x.remove()); nav('clients'); });
+ await p.waitForTimeout(400);
+ const cards=await p.$$('#main .mobonly [onclick*="openC("]'); await cards[2].click(); await p.waitForTimeout(300);
+ const cdp=await c.newCDPSession(p);
+ const sw=async(x0,x1,y=420)=>{ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]}); for(let k=1;k<=8;k++){ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*k/8,y:y+k}]}); await p.waitForTimeout(16);} await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await p.waitForTimeout(400); };
+ const W=dev.viewport.width; const cur=()=>p.evaluate(()=>[state.cur,state.nv.ids.indexOf(state.cur)]);
+ const a=await cur(); await sw(60,W-60); const r=await cur(); await sw(W-60,60); const l=await cur(); await sw(W-60,60); const l2=await cur();
+ await sw(W/2,W/2+30); const small=await cur(); await sw(5,W-40); const edge=await cur();
+ await p.screenshot({path:`sw_${dn}_${lang}.png`});
+ const tr=await p.evaluate(()=>document.getElementById('main').style.transform);
+ console.log(dn,lang,'start',a[1],'right→',r[1],'left→',l[1],'left→',l2[1],'small',small[1],'edge',edge[1],'tf',JSON.stringify(tr),errs.join('|')||'ok');
+ await c.close(); } await b.close(); })();

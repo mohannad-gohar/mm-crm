@@ -1,0 +1,34 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');
+const seed=fs.readFileSync('seed.json','utf8'); const html=fs.readFileSync('../app/index.html','utf8');
+(async()=>{ const b=await chromium.launch(); 
+ for(const [dn,dev] of [['15PM',devices['iPhone 15 Pro Max']],['lap',{viewport:{width:1366,height:768}}]]){
+ const c=await b.newContext({...dev}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ await p.route('http://localhost:8766/boot.html',r=>r.fulfill({contentType:'text/html',body:html}));
+ await p.addInitScript(([seed])=>{ localStorage.setItem('middleman_crm_v1',seed); localStorage.setItem('mm_me',JSON.stringify({name:'M',is_owner:true,org:'Somabay',status:'active'})); localStorage.setItem('mm_wel','done'); localStorage.setItem('mm_brief','2099-01-01'); },[seed]);
+ await p.goto('http://localhost:8766/boot.html'); await p.waitForFunction(()=>!document.getElementById('splash'),null,{timeout:60000});
+ await p.evaluate(()=>{ const g=document.getElementById('gate'); if(g) g.style.display='none'; sb=null; nav('clients'); });
+ const T=async(n,f)=>console.log(dn,n,await p.evaluate(f));
+ await p.click('.clfb'); await p.waitForTimeout(300);
+ await T('sheet open',()=>!!document.querySelector('.fsh'));
+ const src=await p.evaluate(()=>document.querySelector('#src option:nth-child(3)').value);
+ await p.selectOption('#src',src); await p.waitForTimeout(200);
+ await T('after source: open, btn, badge',()=>[!!document.querySelector('.fsh'),document.querySelector('.fshf .pri').textContent,document.querySelector('.clfb i')&&document.querySelector('.clfb i').textContent]);
+ await p.click('.fsht'); await p.waitForTimeout(200);
+ await T('hd off',()=>[state.hideDup,document.querySelector('.clfb i').textContent]);
+ await p.click('.fshc .qfc:nth-child(5)'); await p.waitForTimeout(200);
+ await T('sort',()=>[state.sort,state.dir,localStorage.getItem('mm_sort2')]);
+ await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+ await T('esc closed + chips',()=>[!document.querySelector('.fsh'),[...document.querySelectorAll('.clac')].map(x=>x.innerText.replace(/\s+/g,' ')).join(' | ')]);
+ await p.click('.clac:first-child'); await p.waitForTimeout(200);
+ await T('chip x src',()=>[state.src,[...document.querySelectorAll('.clac')].length]);
+ await p.click('.clfb'); await p.waitForTimeout(200); await p.mouse.click(10,10); await p.waitForTimeout(200);
+ await T('backdrop close',()=>!document.querySelector('.fsh'));
+ await p.evaluate(()=>{state.tag='Duplicate';render();});
+ await p.click('.clac.clr'); await p.waitForTimeout(200);
+ await T('clear all',()=>[state.tag,state.hideDup,state.sort,[...document.querySelectorAll('.clac')].length]);
+ await p.fill('#q','Nevin'); await p.waitForTimeout(400);
+ await T('search',()=>[state.q,document.activeElement&&document.activeElement.id,document.querySelectorAll('.lc,.mini').length]);
+ await p.click('.clib'); await p.waitForTimeout(200);
+ await T('select mode',()=>[state.selOn,!!document.querySelector('.selbar')]);
+ console.log(dn,'errors:',errs.join('|')||'none'); await c.close(); }
+ await b.close(); })();

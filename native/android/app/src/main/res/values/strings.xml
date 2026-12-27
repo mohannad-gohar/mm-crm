@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MiddleMan</string>
+    <string name="title_activity_main">MiddleMan</string>
+    <string name="package_name">com.middlemanre.crm</string>
+    <string name="custom_url_scheme">com.middlemanre.crm</string>
+</resources>
